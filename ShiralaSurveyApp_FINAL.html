@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>आ. सत्यजित देशमुख — शिराळा Survey App</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--saffron:#FF6B00;--saffron2:#FF9500;--green:#138808;--green2:#1DB810;--navy:#0A1628;--navy2:#102040;--gold:#F5C518;--border:rgba(255,107,0,0.18);--radius:14px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Poppins',sans-serif;background:var(--navy);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 80% 50% at 10% 0%,rgba(255,107,0,0.12) 0%,transparent 60%),radial-gradient(ellipse 60% 40% at 90% 100%,rgba(19,136,8,0.11) 0%,transparent 55%);pointer-events:none;}
+.page-wrap{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:28px 16px 80px;}
+
+/* ── SUBMIT OVERLAY ── */
+.submit-overlay{display:none;position:fixed;inset:0;z-index:9999;background:rgba(10,22,40,0.92);align-items:center;justify-content:center;flex-direction:column;gap:16px;}
+.submit-overlay.show{display:flex;}
+.submit-spinner{width:60px;height:60px;border:5px solid rgba(255,107,0,0.2);border-top-color:var(--saffron);border-radius:50%;animation:spin 0.8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.submit-overlay p{color:#fff;font-size:1rem;font-weight:600;}
+.submit-success{display:none;flex-direction:column;align-items:center;gap:12px;}
+.submit-success.show{display:flex;}
+.success-icon{font-size:64px;}
+.success-title{color:var(--green2);font-size:1.3rem;font-weight:800;}
+.success-sub{color:rgba(255,255,255,0.6);font-size:0.85rem;text-align:center;}
+
+/* LOGIN */
+.login-modal{display:none;position:fixed;inset:0;z-index:9000;background:rgba(10,22,40,0.96);align-items:center;justify-content:center;}
+.login-modal.show{display:flex;}
+.login-box{background:linear-gradient(135deg,#1a0a00,#102040);border:2px solid rgba(245,197,24,0.3);border-radius:20px;padding:36px;width:100%;max-width:420px;text-align:center;}
+.login-box h2{color:var(--gold);font-size:1.3rem;margin-bottom:6px;}
+.login-box p{color:rgba(255,255,255,0.5);font-size:0.82rem;margin-bottom:24px;}
+.login-input{background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.15);border-radius:9px;color:#fff;font-family:'Poppins',sans-serif;font-size:0.9rem;padding:11px 14px;width:100%;margin-bottom:12px;outline:none;}
+.login-input:focus{border-color:var(--gold);}
+.btn-login{background:linear-gradient(135deg,var(--saffron),var(--saffron2));border:none;border-radius:10px;color:#fff;font-family:'Poppins',sans-serif;font-size:0.9rem;font-weight:700;padding:12px 36px;cursor:pointer;width:100%;margin-top:4px;}
+.login-error{color:#ff6b6b;font-size:0.78rem;margin-top:8px;display:none;}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,#1a0a00 0%,#8B1A00 30%,#138808 100%);border-radius:20px;margin-bottom:18px;overflow:hidden;box-shadow:0 8px 40px rgba(10,22,40,0.18),0 0 0 2px rgba(245,197,24,0.3);}
+.header-tricolor{height:6px;background:linear-gradient(90deg,#FF6B00 33%,#FFFFFF 33%,#FFFFFF 66%,#138808 66%);}
+.header-inner{padding:24px 28px 20px;}
+.header-top{display:flex;align-items:center;gap:18px;margin-bottom:14px;}
+.mla-avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--saffron),var(--gold));display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;border:3px solid rgba(245,197,24,0.6);}
+.header-text h1{font-size:1.4rem;font-weight:800;color:#fff;line-height:1.2;}
+.header-text .mla-name{font-size:1rem;color:var(--gold);font-weight:700;margin-top:2px;}
+.header-text .constituency{font-size:0.78rem;color:rgba(255,255,255,0.65);}
+.header-badges{display:flex;gap:8px;flex-wrap:wrap;}
+.badge{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);color:#fff;font-size:0.68rem;font-weight:600;padding:3px 10px;border-radius:20px;text-transform:uppercase;}
+.badge.green{background:rgba(19,136,8,0.25);border-color:rgba(19,136,8,0.4);color:var(--green2);}
+
+/* TOP BAR */
+.top-bar{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:10px 16px;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+.surveyor-info{font-size:0.8rem;color:rgba(255,255,255,0.6);}
+.surveyor-info strong{color:var(--gold);}
+.top-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.timer-badge{background:rgba(19,136,8,0.2);border:1px solid rgba(19,136,8,0.3);border-radius:6px;padding:3px 10px;color:var(--green2);font-weight:700;font-size:0.8rem;}
+.pct-badge{background:rgba(255,107,0,0.2);border:1px solid rgba(255,107,0,0.3);border-radius:6px;padding:3px 10px;color:var(--saffron);font-weight:700;font-size:0.8rem;}
+.online-badge{background:rgba(19,136,8,0.2);border:1px solid rgba(19,136,8,0.3);border-radius:6px;padding:3px 10px;color:var(--green2);font-weight:700;font-size:0.75rem;}
+.offline-badge2{background:rgba(200,100,0,0.2);border:1px solid rgba(200,100,0,0.4);border-radius:6px;padding:3px 10px;color:#fb923c;font-weight:700;font-size:0.75rem;display:none;}
+
+/* PROGRESS */
+.progress-wrap{background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:12px;padding:12px 18px;margin-bottom:12px;display:flex;align-items:center;gap:14px;}
+.progress-steps{display:flex;gap:4px;flex:1;}
+.step-dot{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,0.1);transition:background 0.3s;cursor:pointer;}
+.step-dot.active{background:var(--saffron);}
+.step-dot.done{background:var(--green2);}
+.progress-label{font-size:0.72rem;color:rgba(255,255,255,0.5);white-space:nowrap;}
+.progress-label span{color:var(--gold);font-weight:700;}
+
+/* OVERALL BAR */
+.bar-wrap{margin-bottom:14px;}
+.bar-label{font-size:0.7rem;color:rgba(255,255,255,0.4);margin-bottom:4px;display:flex;justify-content:space-between;}
+.bar-track{height:7px;background:rgba(255,255,255,0.07);border-radius:4px;overflow:hidden;}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--saffron),var(--green2));border-radius:4px;transition:width 0.5s;width:0%;}
+
+/* INTAKE */
+.intake-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+.intake-item{flex:1;min-width:130px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:10px 14px;}
+.intake-item .ikey{font-size:0.65rem;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;}
+.intake-item input{background:transparent;border:none;font-family:'Poppins',sans-serif;font-size:0.84rem;font-weight:600;color:var(--gold);width:100%;outline:none;}
+
+/* SECTION CARD */
+.section-card{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:14px;backdrop-filter:blur(6px);scroll-margin-top:20px;}
+.section-card:hover{border-color:rgba(255,107,0,0.3);}
+.section-title{display:flex;align-items:center;gap:12px;margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.07);}
+.section-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.i-saffron{background:rgba(255,107,0,0.2);}.i-green{background:rgba(19,136,8,0.2);}.i-gold{background:rgba(245,197,24,0.15);}.i-blue{background:rgba(30,80,200,0.2);}.i-purple{background:rgba(120,40,200,0.2);}.i-teal{background:rgba(0,150,130,0.2);}.i-forest{background:rgba(0,100,40,0.25);}.i-orange{background:rgba(255,140,0,0.2);}.i-red{background:rgba(200,0,0,0.2);}
+.section-title h2{font-size:0.92rem;font-weight:700;color:#fff;}
+.section-title h2 span{display:block;font-size:0.7rem;font-weight:400;color:rgba(255,255,255,0.4);margin-top:1px;}
+.sec-tag{display:inline-flex;align-items:center;background:rgba(255,107,0,0.15);border:1px solid rgba(255,107,0,0.3);border-radius:6px;padding:2px 10px;font-size:0.66rem;font-weight:700;color:var(--saffron);text-transform:uppercase;letter-spacing:0.5px;margin-left:auto;}
+.sec-tag.wildlife-tag{background:rgba(0,180,80,0.15);border-color:rgba(0,180,80,0.3);color:#4ade80;}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.form-grid.three{grid-template-columns:1fr 1fr 1fr;}
+.full{grid-column:1/-1;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+label{font-size:0.74rem;font-weight:600;color:rgba(255,255,255,0.6);letter-spacing:0.3px;}
+label .req{color:var(--saffron);margin-left:2px;}
+input[type=text],input[type=number],input[type=tel],input[type=date],select,textarea{background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.11);border-radius:9px;color:#fff;font-family:'Poppins',sans-serif;font-size:0.84rem;padding:9px 13px;width:100%;transition:all 0.25s;outline:none;}
+input.valid{border-color:var(--green2)!important;}
+input.invalid{border-color:#ff4444!important;}
+input::placeholder,textarea::placeholder{color:rgba(255,255,255,0.28);}
+input:focus,select:focus,textarea:focus{border-color:var(--saffron);background:rgba(255,107,0,0.07);box-shadow:0 0 0 3px rgba(255,107,0,0.11);}
+select option{background:var(--navy2);color:#fff;}
+textarea{resize:vertical;min-height:75px;}
+
+/* RADIO / CHECK */
+.radio-group,.check-group{display:flex;flex-wrap:wrap;gap:7px;margin-top:2px;}
+.radio-pill,.check-pill{position:relative;}
+.radio-pill input,.check-pill input{position:absolute;opacity:0;width:0;height:0;}
+.radio-pill label,.check-pill label{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.1);border-radius:22px;padding:5px 13px;cursor:pointer;font-size:0.78rem;font-weight:500;color:rgba(255,255,255,0.7);transition:all 0.2s;user-select:none;}
+.radio-pill input:checked+label{background:rgba(255,107,0,0.18);border-color:var(--saffron);color:#fff;}
+.check-pill input:checked+label{background:rgba(19,136,8,0.18);border-color:var(--green2);color:#fff;}
+.radio-pill label::before{content:'○';font-size:12px;color:rgba(255,255,255,0.25);}
+.radio-pill input:checked+label::before{content:'●';color:var(--saffron);}
+.check-pill label::before{content:'☐';font-size:12px;color:rgba(255,255,255,0.25);}
+.check-pill input:checked+label::before{content:'☑';color:var(--green2);}
+
+/* STAR */
+.star-rating{display:flex;gap:6px;flex-direction:row-reverse;justify-content:flex-end;}
+.star-rating input{display:none;}
+.star-rating label{font-size:26px;cursor:pointer;color:rgba(255,255,255,0.15);transition:color 0.15s;}
+.star-rating input:checked~label,.star-rating label:hover,.star-rating label:hover~label{color:var(--gold);}
+
+/* COUNTER */
+.counter-row{display:flex;align-items:center;background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.11);border-radius:9px;overflow:hidden;width:fit-content;}
+.counter-btn{background:rgba(255,107,0,0.18);border:none;color:#fff;font-size:18px;width:35px;height:36px;cursor:pointer;transition:background 0.2s;}
+.counter-btn:hover{background:rgba(255,107,0,0.38);}
+.counter-val{background:transparent;border:none;color:#fff;font-family:'Poppins',sans-serif;font-size:0.95rem;font-weight:700;text-align:center;width:50px;padding:0;}
+
+/* SCALE */
+.scale-track{display:flex;gap:4px;}
+.scale-btn{flex:1;height:32px;border-radius:6px;border:1.5px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.5);font-family:'Poppins',sans-serif;font-size:0.78rem;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.scale-btn:hover{border-color:var(--saffron);}
+.scale-btn.selected{background:var(--saffron);border-color:var(--saffron);color:#fff;}
+.scale-labels{display:flex;justify-content:space-between;font-size:0.62rem;color:rgba(255,255,255,0.3);margin-top:3px;}
+
+/* INFO BOX */
+.info-box{background:rgba(245,197,24,0.08);border:1px solid rgba(245,197,24,0.2);border-radius:10px;padding:12px 16px;font-size:0.76rem;color:rgba(255,255,255,0.6);line-height:1.6;margin-bottom:14px;}
+.info-box strong{color:var(--gold);}
+.info-box.forest{background:rgba(0,100,40,0.12);border-color:rgba(0,180,80,0.25);}
+.info-box.forest strong{color:#4ade80;}
+.divider{border:none;border-top:1px solid rgba(255,255,255,0.06);margin:16px 0;}
+
+/* FAMILY TABLE */
+.family-table-wrap{overflow-x:auto;margin-top:4px;}
+.family-table{width:100%;border-collapse:collapse;min-width:700px;}
+.family-table th{background:rgba(255,107,0,0.2);color:rgba(255,255,255,0.85);font-size:0.7rem;font-weight:700;padding:8px 9px;text-align:center;border:1px solid rgba(255,255,255,0.08);white-space:nowrap;}
+.family-table td{border:1px solid rgba(255,255,255,0.07);padding:5px 6px;vertical-align:middle;}
+.family-table tr:nth-child(even) td{background:rgba(255,255,255,0.03);}
+.family-table input,.family-table select{padding:5px 8px;font-size:0.78rem;border-radius:7px;}
+.member-no{background:rgba(255,107,0,0.15);color:var(--gold);font-weight:700;font-size:0.8rem;text-align:center;min-width:28px;}
+.add-member-btn{display:flex;align-items:center;gap:8px;background:rgba(19,136,8,0.15);border:1.5px dashed rgba(19,136,8,0.4);border-radius:9px;color:var(--green2);font-family:'Poppins',sans-serif;font-size:0.8rem;font-weight:600;padding:8px 16px;cursor:pointer;transition:all 0.2s;margin-top:10px;width:100%;justify-content:center;}
+.add-member-btn:hover{background:rgba(19,136,8,0.25);}
+.remove-btn{background:rgba(200,0,0,0.15);border:1px solid rgba(200,0,0,0.3);border-radius:6px;color:#ff6b6b;font-size:0.72rem;padding:3px 8px;cursor:pointer;font-family:'Poppins',sans-serif;}
+
+/* WILDLIFE */
+.wildlife-card{background:linear-gradient(135deg,rgba(0,80,30,0.2),rgba(10,22,40,0.9));border:1px solid rgba(0,180,80,0.25);}
+.wildlife-alert-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;}
+.wildlife-alert-item{flex:1;min-width:180px;background:rgba(0,100,40,0.15);border:1px solid rgba(0,180,80,0.2);border-radius:10px;padding:12px;}
+.wa-icon{font-size:26px;margin-bottom:4px;}
+.wa-label{font-size:0.72rem;color:rgba(255,255,255,0.5);margin-bottom:6px;}
+.urgency-track{display:flex;gap:3px;margin-top:6px;}
+.urgency-btn{flex:1;padding:6px 3px;border-radius:5px;border:1.5px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.5);font-size:0.68rem;font-weight:700;cursor:pointer;text-align:center;transition:all 0.2s;font-family:'Poppins',sans-serif;}
+.urgency-btn.u1.sel{background:rgba(19,136,8,0.3);border-color:var(--green2);color:var(--green2);}
+.urgency-btn.u2.sel{background:rgba(245,197,24,0.2);border-color:var(--gold);color:var(--gold);}
+.urgency-btn.u3.sel{background:rgba(255,107,0,0.25);border-color:var(--saffron);color:var(--saffron);}
+.urgency-btn.u4.sel{background:rgba(200,0,0,0.25);border-color:#ff4444;color:#ff6b6b;}
+
+/* GPS / VOICE */
+.gps-row{display:flex;gap:8px;align-items:center;}
+.btn-gps{background:rgba(30,80,200,0.2);border:1.5px solid rgba(30,80,200,0.35);border-radius:8px;color:#7eb3ff;font-family:'Poppins',sans-serif;font-size:0.76rem;font-weight:600;padding:7px 12px;cursor:pointer;white-space:nowrap;transition:all 0.2s;}
+.gps-found{color:var(--green2);font-size:0.72rem;}
+
+/* SUBMIT */
+.submit-section{background:linear-gradient(135deg,rgba(255,107,0,0.1),rgba(19,136,8,0.08));border:1px solid rgba(255,107,0,0.22);border-radius:var(--radius);padding:24px;text-align:center;margin-top:8px;}
+.submit-note{font-size:0.74rem;color:rgba(255,255,255,0.4);margin-bottom:14px;line-height:1.7;}
+.sheet-status{background:rgba(19,136,8,0.1);border:1px solid rgba(19,136,8,0.25);border-radius:10px;padding:10px 16px;font-size:0.78rem;color:var(--green2);margin-bottom:14px;}
+.btn-submit{background:linear-gradient(135deg,var(--saffron),var(--saffron2));border:none;border-radius:11px;color:#fff;font-family:'Poppins',sans-serif;font-size:0.95rem;font-weight:700;padding:13px 44px;cursor:pointer;box-shadow:0 4px 22px rgba(255,107,0,0.35);transition:all 0.25s;text-transform:uppercase;letter-spacing:0.5px;}
+.btn-submit:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(255,107,0,0.5);}
+.btn-clear{background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.13);border-radius:11px;color:rgba(255,255,255,0.55);font-family:'Poppins',sans-serif;font-size:0.84rem;font-weight:500;padding:12px 26px;cursor:pointer;transition:all 0.25s;margin-left:10px;}
+.btn-print{background:rgba(245,197,24,0.1);border:1.5px solid rgba(245,197,24,0.28);border-radius:9px;color:var(--gold);font-family:'Poppins',sans-serif;font-size:0.74rem;font-weight:600;padding:6px 14px;cursor:pointer;float:right;transition:all 0.2s;}
+.val-msg{background:rgba(200,0,0,0.15);border:1px solid rgba(200,0,0,0.3);border-radius:8px;padding:10px 16px;font-size:0.76rem;color:#ff6b6b;margin-bottom:12px;display:none;}
+
+/* AUTOSAVE */
+.autosave-bar{position:fixed;top:0;left:0;right:0;z-index:8000;background:rgba(19,136,8,0.9);color:#fff;text-align:center;font-size:0.76rem;font-weight:600;padding:5px;transform:translateY(-100%);transition:transform 0.3s;}
+.autosave-bar.show{transform:translateY(0);}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--green);color:#fff;padding:12px 28px;border-radius:11px;font-weight:600;font-size:0.88rem;box-shadow:0 8px 28px rgba(19,136,8,0.4);transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);z-index:9999;pointer-events:none;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.toast.error{background:#C80000;}
+.toast.warn{background:rgba(245,197,24,0.92);color:#000;}
+
+/* RESPONSIVE */
+@media(max-width:600px){.form-grid,.form-grid.three{grid-template-columns:1fr;}.full{grid-column:1;}.header-inner{padding:18px 14px;}.section-card{padding:16px 12px;}.btn-submit,.btn-clear{width:100%;margin-left:0;margin-bottom:8px;}}
+@media print{body{background:#fff;color:#000;}body::before,.login-modal,.autosave-bar,.submit-overlay{display:none!important;}.page-wrap{padding:0;}.btn-print,.btn-submit,.btn-clear,.toast,.progress-wrap,.top-bar,.bar-wrap{display:none!important;}.section-card{border:1px solid #ccc;background:#fff;page-break-inside:avoid;}input,select,textarea{border:1px solid #ccc;color:#000;background:#fff;}label{color:#333;}}
+</style>
+</head>
+<body>
+
+<!-- ══ AUTOSAVE BAR ══ -->
+<div class="autosave-bar" id="autosaveBar">💾 Draft Auto-Saved | आपला फॉर्म आपोआप जतन झाला</div>
+
+<!-- ══ SUBMIT OVERLAY ══ -->
+<div class="submit-overlay" id="submitOverlay">
+  <div id="spinnerWrap" style="display:flex;flex-direction:column;align-items:center;gap:16px;">
+    <div class="submit-spinner"></div>
+    <p>📊 Google Sheets मध्ये save होत आहे...</p>
+  </div>
+  <div class="submit-success" id="successWrap">
+    <div class="success-icon">✅</div>
+    <div class="success-title">सर्वेक्षण यशस्वी सादर झाले!</div>
+    <div class="success-sub" id="successMsg">Data Google Sheets मध्ये save झाला</div>
+    <button class="btn-submit" style="margin-top:12px;" onclick="nextSurvey()">➡️ पुढील Survey</button>
+  </div>
+</div>
+
+<!-- ══ LOGIN ══ -->
+<div class="login-modal show" id="loginModal">
+  <div class="login-box">
+    <div style="font-size:44px;margin-bottom:10px;">🔐</div>
+    <h2>Surveyor Login | कार्यकर्ता लॉगिन</h2>
+    <p>आ. सत्यजित देशमुख — शिराळा विधानसभा</p>
+    <input class="login-input" type="text" id="loginName" placeholder="तुमचे पूर्ण नाव / Your Full Name">
+    <input class="login-input" type="text" id="loginBooth" placeholder="Booth No. / बूथ क्रमांक">
+    <input class="login-input" type="text" id="loginVillage" placeholder="गाव / Village Name">
+    <input class="login-input" type="password" id="loginPass" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="btn-login" onclick="doLogin()">🚀 Survey सुरू करा</button>
+    <div class="login-error" id="loginError"></div>
+    <div style="font-size:0.66rem;color:rgba(255,255,255,0.2);margin-top:14px;">Password: shirala2026</div>
+  </div>
+</div>
+
+<div class="page-wrap">
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-tricolor"></div>
+  <div class="header-inner">
+    <button class="btn-print" onclick="window.print()">🖨 Print</button>
+    <div class="header-top">
+      <div class="mla-avatar">👨‍💼</div>
+      <div class="header-text">
+        <h1>मतदार व घर सर्वेक्षण</h1>
+        <div class="mla-name">⭐ आ. सत्यजित देशमुख</div>
+        <div class="constituency">🏛 शिराळा विधानसभा | Sangli District</div>
+      </div>
+    </div>
+    <div class="header-badges">
+      <span class="badge">📍 शिराळा</span>
+      <span class="badge">🗳 Voter Survey</span>
+      <span class="badge">🐘 Wildlife Zone</span>
+      <span class="badge green" id="netBadge">🟢 Online</span>
+      <span class="badge" style="background:rgba(19,136,8,0.2);border-color:rgba(19,136,8,0.4);color:var(--green2);">📊 Google Sheets Connected</span>
+    </div>
+  </div>
+</div>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <div class="surveyor-info">👤 <strong id="surveyorDisplay">—</strong> &nbsp;|&nbsp; 📍 Booth: <strong id="boothDisplay">—</strong> &nbsp;|&nbsp; 🏘 <strong id="villageDisplay">—</strong></div>
+  <div class="top-right">
+    <div class="timer-badge">⏱ <span id="timerBadge">00:00</span></div>
+    <div class="pct-badge" id="pctBadge">0% Done</div>
+  </div>
+</div>
+
+<!-- PROGRESS -->
+<div class="progress-wrap">
+  <div class="progress-steps" id="progressDots"></div>
+  <div class="progress-label">Section <span id="progCur">1</span> / <span id="progTotal">11</span></div>
+</div>
+<div class="bar-wrap">
+  <div class="bar-label"><span>Survey Completion</span><span id="barPct">0%</span></div>
+  <div class="bar-track"><div class="bar-fill" id="overallBar"></div></div>
+</div>
+
+<!-- INTAKE -->
+<div class="intake-bar">
+  <div class="intake-item"><div class="ikey">Date</div><input type="date" id="surveyDate"></div>
+  <div class="intake-item"><div class="ikey">Survey No.</div><input type="text" id="surveyNo" readonly></div>
+  <div class="intake-item"><div class="ikey">Surveyor</div><input type="text" id="surveyorName" readonly></div>
+  <div class="intake-item"><div class="ikey">Booth No.</div><input type="text" id="boothNo" readonly></div>
+  <div class="intake-item"><div class="ikey">Ward/Gat</div><input type="text" id="wardNo" placeholder="Ward No."></div>
+  <div class="intake-item"><div class="ikey">Time</div><input type="text" id="surveyTime" readonly></div>
+</div>
+
+<!-- ══ SECTION 1 — VOTER BASIC INFO ══ -->
+<div class="section-card" data-sec="1" id="sec1">
+  <div class="section-title">
+    <div class="section-icon i-saffron">🗳️</div>
+    <h2>विभाग १ — मतदाराची मूलभूत माहिती<span>Section 1 — Voter Basic Information</span></h2>
+    <div class="sec-tag">Basic Info</div>
+  </div>
+  <div class="form-grid">
+    <div class="form-group">
+      <label>मतदाराचे संपूर्ण नाव <span class="req">*</span></label>
+      <input type="text" id="voterName" placeholder="Voter Full Name" oninput="validateField(this,'name')">
+    </div>
+    <div class="form-group">
+      <label>मतदार ओळखपत्र क्रमांक <span class="req">*</span></label>
+      <input type="text" id="voterID" placeholder="e.g. MH/12/345/678901">
+    </div>
+    <div class="form-group">
+      <label>मोबाईल नंबर <span class="req">*</span></label>
+      <input type="tel" id="mobileNo" placeholder="10-digit Mobile" oninput="validateField(this,'mobile')">
+    </div>
+    <div class="form-group">
+      <label>पर्यायी मोबाईल</label>
+      <input type="tel" id="altMobile" placeholder="Alt Mobile">
+    </div>
+    <div class="form-group">
+      <label>WhatsApp उपलब्ध?</label>
+      <div class="radio-group">
+        <div class="radio-pill"><input type="radio" name="wa" id="waY" value="हो Yes"><label for="waY">✅ हो</label></div>
+        <div class="radio-pill"><input type="radio" name="wa" id="waN" value="नाही No"><label for="waN">❌ नाही</label></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>जन्मतारीख</label>
+      <input type="date" id="voterDOB" onchange="calcMainAge()">
+    </div>
+    <div class="form-group">
+      <label>वय (Age)</label>
+      <input type="number" id="voterAge" placeholder="18–100" min="18" max="100">
+    </div>
+    <div class="form-group">
+      <label>लिंग (Gender) <span class="req">*</span></label>
+      <div class="radio-group">
+        <div class="radio-pill"><input type="radio" name="gender" id="gM" value="पुरुष"><label for="gM">पुरुष</label></div>
+        <div class="radio-pill"><input type="radio" name="gender" id="gF" value="महिला"><label for="gF">महिला</label></div>
+        <div class="radio-pill"><input type="radio" name="gender" id="gO" value="इतर"><label for="gO">इतर</label></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>जात / प्रवर्ग</label>
+      <select id="caste">
+        <option value="">-- Select --</option>
+        <option>General</option><option>OBC</option><option>SC</option><option>ST</option>
+        <option>NT-A (Banjara)</option><option>NT-B</option><option>NT-C</option><option>NT-D (Vanjari)</option>
+        <option>SBC</option><option>Maratha मराठा</option><option>Muslim OBC</option>
+        <option>Lingayat</option><option>Jain जैन</option><option>इतर Other</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>धर्म (Religion)</label>
+      <select id="religion">
+        <option value="">-- Select --</option>
+        <option>Hindu हिंदू</option><option>Muslim मुस्लिम</option><option>Christian</option>
+        <option>Buddhist बौद्ध</option><option>Jain जैन</option><option>Sikh</option><option>Other</option>
+      </select>
+    </div>
+    <div class="form-group full">
+      <label>शिक्षण (Education)</label>
+      <div class="radio-group">
+        <div class="radio-pill"><input type="radio" name="edu" id="eN" value="निरक्षर"><label for="eN">निरक्षर</label></div>
+        <div class="radio-pill"><input type="radio" name="edu" id="eP" value="1-7"><label for="eP">1–7</label></div>
+        <div class="radio-pill"><input type="radio" name="edu" id="eS" value="8-10"><label for="eS">8–10</label></div>
+        <div class="radio-pill"><input type="radio" name="edu" id="eH" value="HSC 12वी"><label for="eH">12वी</label></div>
+        <div class="radio-pill"><input type="radio" name="edu" id="eG" value="Graduate"><label for="eG">Graduate</label></div>
+        <div class="radio-pill"><input type="radio" name="edu" id="ePG" value="PG+"><label for="ePG">PG+</label></div>
+        <div class="radio-pill"><input type="radio" name="edu" id="eD" value="ITI/Diploma"><label for="eD">ITI/Diploma</label></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>व्यवसाय (Occupation)</label>
+      <select id="occupation">
+        <option value="">-- Select --</option>
+        <option>शेतकरी Farmer</option><option>शेतमजूर</option><option>ऊस कामगार</option>
+        <option>व्यापारी Business</option><option>सरकारी नोकरी</option><option>खाजगी नोकरी</option>
+        <option>विद्यार्थी Student</option><option>गृहिणी Homemaker</option>
+        <option>मजूर Labour</option><option>वाहनचालक Driver</option>
+        <option>दुकानदार</option><option>Professional</option><option>इतर Other</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>वार्षिक उत्पन्न</label>
+      <select id="income">
+        <option value="">-- Select --</option>
+        <option>₹0–50,000</option><option>₹50,001–1,00,000</option>
+        <option>₹1,00,001–2,50,000</option><option>₹2,50,001–5,00,000</option><option>₹5,00,000+</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>वैवाहिक स्थिती</label>
+      <div class="radio-group">
+        <div class="radio-pill"><input type="radio" name="ms" id="msM" value="विवाहित"><label for="msM">विवाहित</label></div>
+        <div class="radio-pill"><input type="radio" name="ms" id="msU" value="अविवाहित"><label for="msU">अविवाहित</label></div>
+        <div class="radio-pill"><input type="radio" name="ms" id="msW" value="विधवा/विधुर"><label for="msW">विधवा/विधुर</label></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SECTION 2 — HOME & FAMILY ══ -->
+<div class="section-card" data-sec="2" id="sec2">
+  <div class="section-title">
+    <div class="section-icon i-green">🏠</div>
+    <h2>विभाग २ — घर व कुटुंब<span>Section 2 — Home & Family</span></h2>
+    <div class="sec-tag">Home</div>
+  </div>
+  <div class="form-grid">
+    <div class="form-group full">
+      <label>संपूर्ण पत्ता <span class="req">*</span></label>
+      <textarea id="address" placeholder="घर क्र., गल्ली, गाव, तालुका, PIN"></textarea>
+    </div>
+    <div class="form-group">
+      <label>गाव / शहर</label>
+      <input type="text" id="village" placeholder="Village/City">
+    </div>
+    <div class="form-group">
+      <label>तालुका</label>
+      <select id="taluka">
+        <option value="">-- Select --</option>
+        <option>शिराळा</option><option>वाळवा</option><option>पलूस</option>
+        <option>कडेगाव</option><option>तासगाव</option><option>खानापूर</option><option>इतर</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>PIN Code</label>
+      <input type="text" id="pinCode" placeholder="415408" maxlength="6">
+    </div>
+    <div class="form-group full">
+      <label>📍 GPS Location</label>
+      <div class="gps-row">
+        <button type="button" class="btn-gps" onclick="captureGPS()">📍 GPS Capture</button>
+        <input type="text" id="gpsCoords" placeholder="Latitude, Longitude" readonly style="flex:1;">
+        <span id="gpsStatus" class="gps-found" style="display:none;">✅ Captured</span>
+      </div>
+    </div>
+  </div>
+  <hr class="divider">
+  <label style="font-size:0.84rem;color:var(--gold);font-weight:700;">👨‍👩‍👧‍👦 कुटुंब सदस्य</label>
+  <div class="family-table-wrap">
+    <table class="family-table" id="familyTable">
+      <thead><tr><th>#</th><th>नाव</th><th>नाते</th><th>लिंग</th><th>DOB</th><th>वय</th><th>मतदार?</th><th>मोबाईल</th><th>काढा</th></tr></thead>
+      <tbody id="familyBody"></tbody>
+    </table>
+  </div>
+  <button type="button" class="add-member-btn" onclick="addFamilyMember()">➕ सदस्य जोडा</button>
+  <hr class="divider">
+  <div class="form-grid">
+    <div class="form-group">
+      <label>एकूण सदस्य</label>
+      <input type="text" id="famM" value="0" readonly style="color:var(--gold);font-weight:700;">
+    </div>
+    <div class="form-group">
+      <label>मतदार सदस्य</label>
+      <input type="text" id="voterC" value="0" readonly style="color:var(--green2);font-weight:700;">
+    </div>
+    <div class="form-group">
+      <label>नवीन मतदार (18-25)</label>
+      <div class="counter-row">
+        <button type="button" class="counter-btn" onclick="changeCount('youngV',-1)">−</button>
+        <input type="number" class="counter-val" id="youngV" value="0" min="0">
+        <button type="button" class="counter-btn" onclick="changeCount('youngV',1)">+</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>घराचा प्रकार</label>
+      <div class="radio-group">
+        <div class="radio-pill"><input type="radio" name="htype" id="hP" value="पक्के"><label for="hP">पक्के</label></div>
+        <div class="radio-pill"><input type="radio" name="htype" id="hS" value="अर्धपक्के"><label for="hS">अर्धपक्के</label></div>
+        <div class="radio-pill"><input type="radio" name="htype" id="hK" value="कच्चे"><label for="hK">कच्चे</label></div>
+        <div class="radio-pill"><input type="radio" name="htype" id="hR" value="भाड्याचे"><label for="hR">भाड्याचे</label></div>
+      </div>
+    </div>
+    <div class="form-group full">
+      <label>मिळालेल्या सरकारी योजना</label>
+      <div class="check-group">
+        <div class="check-pill"><input type="checkbox" id="sc1" value="PM Awas"><label for="sc1">PM Awas</label></div>
+        <div class="check-pill"><input type="checkbox" id="sc2" value="Ujjwala"><label for="sc2">Ujjwala Gas</label></div>
+        <div class="check-pill"><input type="checkbox" id="sc3" value="Jan Dhan"><label for="sc3">Jan Dhan</label></div>
+        <div class="check-pill"><input type="checkbox" id="sc4" value="Ladki Bahin"><label for="sc4">Ladki Bahin</label></div>
+        <div class="check-pill"><input type="checkbox" id="sc5" value="Namo Shetkari"><label for="sc5">Namo Shetkari</label></div>
+        <div class="check-pill"><input type="checkbox" id="sc6" value="KCC"><label for="sc6">KCC Card</label></div>
+        <div class="check-pill"><input type="checkbox" id="sc7" value="BPL Ration"><label for="sc7">BPL Ration</label></div>
+        <div class="check-pill"><input type="checkbox" id="sc8" value="Pension"><label for="sc8">Pension</label></div>
+        <div class="check-pill"><input type="checkbox" id="sc9" value="Ayushman"><label for="sc9">Ayushman</label></div>
+        <div class="check-pill"><input type="checkbox" id="sc10" value="E-Shram"><label for="sc10">E-Shram</label></div>
+        <div class="check-pill"><input type="checkbox" id="sc11" value="Karj Mafi"><label for="sc11">Karj Mafi</label></div>
+        <div class="check-pill"><input type="checkbox" id="scN" value="None"><label for="scN">None</label></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SECTION 3 — AGRICULTURE ══ -->
+<div class="section-card" data-sec="3" id="sec3">
+  <div class="section-title">
+    <div class="section-icon i-green">🌾</div>
+    <h2>विभाग ३ — शेती माहिती<span>Section 3 — Agriculture</span></h2>
+    <div class="sec-tag">Agriculture</div>
+  </div>
+  <div class="form-grid">
+    <div class="form-group">
+      <label>शेती आहे का?</label>
+      <div class="radio-group">
+        <div class="radio-pill"><input type="radio" name="hasLand" id="hlY" value="हो"><label for="hlY">हो</label></div>
+        <div class="radio-pill"><input type="radio" name="hasLand" id="hlN" value="नाही"><label for="hlN">नाही</label></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>जमीन क्षेत्र (Acres)</label>
+      <input type="number" id="landArea" placeholder="Acres" min="0" step="0.5">
+    </div>
+    <div class="form-group">
+      <label>सिंचन प्रकार</label>
+      <div class="radio-group">
+        <div class="radio-pill"><input type="radio" name="irr" id="iW" value="विहीर"><label for="iW">विहीर</label></div>
+        <div class="radio-pill"><input type="radio" name="irr" id="iB" value="Borewell"><label for="iB">Borewell</label></div>
+        <div class="radio-pill"><input type="radio" name="irr" id="iC" value="कालवा"><label for="iC">कालवा</label></div>
+        <div class="radio-pill"><input type="radio" name="irr" id="iN" value="नाही"><label for="iN">नाही</label></div>
+      </div>
+    </div>
+    <div class="form-group full">
+      <label>प्रमुख पीक</label>
+      <div class="check-group">
+        <div class="check-pill"><input type="checkbox" id="cr1" value="ऊस"><label for="cr1">🌿 ऊस</label></div>
+        <div class="check-pill"><input type="checkbox" id="cr2" value="भात"><label for="cr2">🍚 भात</label></div>
+        <div class="check-pill"><input type="checkbox" id="cr3" value="सोयाबीन"><label for="cr3">🟡 सोयाबीन</label></div>
+        <div class="check-pill"><input type="checkbox" id="cr4" value="भुईमूग"><label for="cr4">🥜 भुईमूग</label></div>
+        <div class="check-pill"><input type="checkbox" id="cr5" value="मका"><label for="cr5">🌽 मका</label></div>
+        <div class="check-pill"><input type="checkbox" id="cr6" value="हळद"><label for="cr6">हळद</label></div>
+        <div class="check-pill"><input type="checkbox" id="cr7" value="भाजीपाला"><label for="cr7">भाजीपाला</label></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>कर्ज माफी?</label>
+      <div class="radio-group">
+        <div class="radio-pill"><input type="radio" name="lw" id="lwY" value="हो"><label for="lwY">हो</label></div>
+        <div class="radio-pill"><input type="radio" name="lw" id="lwN" value="नाही"><label for="lwN">नाही</label></div>
+        <div class="radio-pill"><input type="radio" name="lw" id="lwP" value="Pending"><label for="lwP">Pending</label></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>साखर कारखाना</label>
+      <select id="sugarFactory">
+        <option value="">-- Select --</option>
+        <option>शिराळा सहकारी</option><option>क्रांती सहकारी</option>
+        <option>राजाराम बापू</option><option>वारणा सहकारी</option>
+        <option>सदस्य नाही</option><option>इतर</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>शेती समस्या</label>
+      <select id="agriProblem">
+        <option value="">-- Select --</option>
+        <option>पाणीटंचाई</option><option>वीज समस्या</option><option>कर्ज उपलब्धता</option>
+        <option>बाजारभाव/FRP</option><option>ऊस वाहतूक</option><option>पीक विमा</option><option>इतर</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SECTION 4 — WILDLIFE ══ -->
+<div class="section-card wildlife-card" data-sec="4" id="sec4">
+  <div class="section-title">
+    <div class="section-icon i-forest">🐘</div>
+    <h2>विभाग ४ — वन्यजीव त्रास<span>Section 4 — Wildlife Animals Trouble</span></h2>
+    <div class="sec-tag wildlife-tag">🆕 Wildlife</div>
+  </div>
+  <div class="info-box forest">
+    <strong>🌿 शिराळा — वन्यजीव क्षेत्र:</strong> हत्ती, बिबट्या, रानडुक्कर, माकड यांचा उपद्रव शेतकऱ्यांना होतो. सर्व नुकसानाची नोंद करा.
+  </div>
+  <div class="form-grid">
+    <div class="form-group">
+      <label>वन्यजीव त्रास होतो का? <span class="req">*</span></label>
+      <div class="radio-group">
+        <div class="radio-pill"><input type="radio" name="wildlife" id="wlY" value="हो" onchange="toggleWildlife(true)"><label for="wlY">🐾 हो</label></div>
+        <div class="radio-pill"><input type="radio" name="wildlife" id="wlN" value="नाही" onchange="toggleWildlife(false)"><label for="wlN">❌ नाही</label></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>वारंवारता (Frequency)</label>
+      <div class="radio-group">
+        <div class="radio-pill"><input type="radio" name="wlFreq" id="wfD" value="रोज"><label for="wfD">रोज</label></div>
+        <div class="radio-pill"><input type="radio" name="wlFreq" id="wfW" value="साप्ताहिक"><label for="wfW">साप्ताहिक</label></div>
+        <div class="radio-pill"><input type="radio" name="wlFreq" id="wfM" value="मासिक"><label for="wfM">मासिक</label></div>
+        <div class="radio-pill"><input type="radio" name="wlFreq" id="wfR" value="क्वचित"><label for="wfR">क्वचित</label></div>
+      </div>
+    </div>
+    <div class="form-group full" id="wlDetails" style="display:none;">
+      <label style="color:#4ade80;font-weight:700;">🐾 कोणते प्राणी त्रास देतात?</label>
+      <div class="wildlife-alert-row">
+        <div class="wildlife-alert-item">
+          <div class="wa-icon">🐘</div><div class="wa-label">हत्ती (Elephant)</div>
+          <div class="check-group"><div class="check-pill"><input type="checkbox" id="wle1" value="शेत नुकसान"><label for="wle1">शेत नुकसान</label></div><div class="check-pill"><input type="checkbox" id="wle2" value="घर नुकसान"><label for="wle2">घर</label></div><div class="check-pill"><input type="checkbox" id="wle3" value="जीवित हानी"><label for="wle3">जीवित हानी</label></div></div>
+          <div style="font-size:0.68rem;color:rgba(255,255,255,0.4);margin-top:5px;">तातडी:</div>
+          <div class="urgency-track">
+            <button type="button" class="urgency-btn u1" onclick="setUrgency(this,'ele',1)">कमी</button>
+            <button type="button" class="urgency-btn u2" onclick="setUrgency(this,'ele',2)">मध्यम</button>
+            <button type="button" class="urgency-btn u3" onclick="setUrgency(this,'ele',3)">जास्त</button>
+            <button type="button" class="urgency-btn u4" onclick="setUrgency(this,'ele',4)">🚨 तातडी</button>
+          </div>
+        </div>
+        <div class="wildlife-alert-item">
+          <div class="wa-icon">🐆</div><div class="wa-label">बिबट्या/वाघ</div>
+          <div class="check-group"><div class="check-pill"><input type="checkbox" id="wll1" value="पशुधन"><label for="wll1">पशुधन</label></div><div class="check-pill"><input type="checkbox" id="wll2" value="मानव हानी"><label for="wll2">मानव हानी</label></div></div>
+          <div style="font-size:0.68rem;color:rgba(255,255,255,0.4);margin-top:5px;">तातडी:</div>
+          <div class="urgency-track">
+            <button type="button" class="urgency-btn u1" onclick="setUrgency(this,'leo',1)">कमी</button>
+            <button type="button" class="urgency-btn u2" onclick="setUrgency(this,'leo',2)">मध्यम</button>
+            <button type="button" class="urgency-btn u3" onclick="setUrgency(this,'leo',3)">जास्त</button>
+            <button type="button" class="urgency-btn u4" onclick="setUrgency(this,'leo',4)">🚨 तातडी</button>
+          </div>
+        </div>
+        <div class="wildlife-alert-item">
+          <div class="wa-icon">🐗</div><div class="wa-label">रानडुक्कर</div>
+          <div class="check-group"><div class="check-pill"><input type="checkbox" id="wwb1" value="ऊस नुकसान"><label for="wwb1">ऊस</label></div><div class="check-pill"><input type="checkbox" id="wwb2" value="भात नुकसान"><label for="wwb2">भात</label></div><div class="check-pill"><input type="checkbox" id="wwb3" value="भाजीपाला"><label for="wwb3">भाजीपाला</label></div></div>
+          <div style="font-size:0.68rem;color:rgba(255,255,255,0.4);margin-top:5px;">तातडी:</div>
+          <div class="urgency-track">
+            <button type="button" class="urgency-btn u1" onclick="setUrgency(this,'wb',1)">कमी</button>
+            <button type="button" class="urgency-btn u2" onclick="setUrgency(this,'wb',2)">मध्यम</button>
+            <button type="button" class="urgency-btn u3" onclick="setUrgency(this,'wb',3)">जास्त</button>
+            <button type="button" class="urgency-btn u4" onclick="setUrgency(this,'wb',4)">🚨 तातडी</button>
+          </div>
+        </div>
+        <div class="wildlife-alert-item">
+          <div class="wa-icon">🐒</div><div class="wa-label">माकड/अस्वल</div>
+          <div class="check-group"><div class="check-pill"><input type="checkbox" id="wmk1" value="पीक नुकसान"><label for="wmk1">पीक</label></div><div class="check-pill"><input type="checkbox" id="wmk2" value="घरात प्रवेश"><label for="wmk2">घरात</label></div><div class="check-pill"><input type="checkbox" id="wmk3" value="हल्ला"><label for="wmk3">हल्ला</label></div></div>
+          <div style="font-size:0.68rem;color:rgba(255,255,255,0.4);margin-top:5px;">तातडी:</div>
+          <div class="urgency-track">
+            <button type="button" class="urgency-btn u1" onclick="setUrgency(this,'mk',1)">कमी</button>
+            <button type="button" class="urgency-btn u2" onclick="setUrgency(this,'mk',2)">मध्यम</button>
+            <button type="button" class="urgency-btn u3" onclick="setUrgency(this,'mk',3)">जास्त</button>
+            <button type="button" class="urgency-btn u4" onclick="setUrgency(this,'mk',4)">🚨 तातडी</button>
+          </div>
+        </div>
+        <div class="wildlife-alert-item">
+          <div class="wa-icon">🐍</div><div class="wa-label">साप (Snake)</div>
+          <div class="check-group"><div class="check-pill"><input type="checkbox" id="wsn1" value="शेतात"><label for="wsn1">शेतात</label></div><div class="check-pill"><input type="checkbox" id="wsn2" value="घरात"><label for="wsn2">घरात</label></div><div class="check-pill"><input type="checkbox" id="wsn3" value="दंश झाला"><label for="wsn3">दंश</label></div></div>
+          <div style="font-size:0.68rem;color:rgba(255,255,255,0.4);margin-top:5px;">तातडी:</div>
+          <div class="urgency-track">
+            <button type="button" class="urgency-btn u1" onclick="setUrgency(this,'sn',1)">कमी</button>
+            <button type="button" class="urgency-btn u2" onclick="setUrgency(this,'sn',2)">मध्यम</button>
+            <button type="button" class="urgency-btn u3" onclick="setUrgency(this,'sn',3)">जास्त</button>
+            <button type="button" class="urgency-btn u4" onclick="setUrgency(this,'sn',4)">🚨 तातडी</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>अंदाजे वार्षिक नुकसान</label>
+      <select id="wildlifeLoss">
+        <option value="">-- Select --</option>
+        <option>₹0 — नुकसान नाही</option><option>₹1–10,000</option>
+        <option>₹10,001–50,000</option><option>₹50,001–1,00,000</option><option>₹1,00,000+</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>सरकारी नुकसान भरपाई?</label>
+      <div class="radio-group">
+        <div class="radio-pill"><input type="radio" name="wlComp" id="wcY" value="हो"><label for="wcY">✅ हो</label></div>
+        <div class="radio-pill"><input type="radio" name="wlComp" id="wcN" value="नाही"><label for="wcN">❌ नाही</label></div>
+        <div class="radio-pill"><input type="radio" name="wlComp" id="wcP" value="Pending"><label for="wcP">⏳ Pending</label></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>वन विभाग तक्रार केली?</label>
+      <div class="radio-group">
+        <div class="radio-pill"><input type="radio" name="wlComp2" id="wc2Y" value="हो"><label for="wc2Y">हो</label></div>
+        <div class="radio-pill"><input type="radio" name="wlComp2" id="wc2N" value="नाही"><label for="wc2N">नाही</label></div>
+      </div>
+    </div>
+    <div class="form-group full">
+      <label>MLA कडून अपेक्षा (Wildlife)</label>
+      <div class="check-group">
+        <div class="check-pill"><input type="checkbox" id="wlExp1" value="विधानसभेत मांडणी"><label for="wlExp1">🏛 विधानसभेत मांडणी</label></div>
+        <div class="check-pill"><input type="checkbox" id="wlExp2" value="नुकसान भरपाई"><label for="wlExp2">💰 नुकसान भरपाई</label></div>
+        <div class="check-pill"><input type="checkbox" id="wlExp3" value="संरक्षण कुंपण"><label for="wlExp3">🚧 संरक्षण कुंपण</label></div>
+        <div class="check-pill"><input type="checkbox" id="wlExp4" value="Solar Fencing"><label for="wlExp4">🔦 Solar Fencing</label></div>
+        <div class="check-pill"><input type="checkbox" id="wlExp5" value="वन रक्षक"><label for="wlExp5">👮 वन रक्षक</label></div>
+      </div>
+    </div>
+    <div class="form-group full">
+      <label>वन्यजीव त्रासाचे वर्णन</label>
+      <textarea id="wildlifeDesc" placeholder="कोणता प्राणी, केव्हा, किती नुकसान..."></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SECTION 5 — LOCAL ISSUES ══ -->
+<div class="section-card" data-sec="5" id="sec5">
+  <div class="section-title">
+    <div class="section-icon i-gold">⚠️</div>
+    <h2>विभाग ५ — स्थानिक समस्या<span>Section 5 — Local Issues</span></h2>
+    <div class="sec-tag">Issues</div>
+  </div>
+  <div class="form-grid">
+    <div class="form-group full">
+      <label>प्रमुख समस्या (निवडा)</label>
+      <div class="check-group">
+        <div class="check-pill"><input type="checkbox" id="pr1" value="रस्ते"><label for="pr1">🚧 रस्ते</label></div>
+        <div class="check-pill"><input type="checkbox" id="pr2" value="Street Light"><label for="pr2">💡 Light</label></div>
+        <div class="check-pill"><input type="checkbox" id="pr3" value="पाणीपुरवठा"><label for="pr3">💧 पाणी</label></div>
+        <div class="check-pill"><input type="checkbox" id="pr4" value="आरोग्य"><label for="pr4">🏥 आरोग्य</label></div>
+        <div class="check-pill"><input type="checkbox" id="pr5" value="शिक्षण"><label for="pr5">📚 शिक्षण</label></div>
+        <div class="check-pill"><input type="checkbox" id="pr6" value="वीज"><label for="pr6">🔌 वीज</label></div>
+        <div class="check-pill"><input type="checkbox" id="pr7" value="रोजगार"><label for="pr7">💼 रोजगार</label></div>
+        <div class="check-pill"><input type="checkbox" id="pr8" value="स्वच्छता"><label for="pr8">🚽 स्वच्छता</label></div>
+        <div class="check-pill"><input type="checkbox" id="pr9" value="नाली"><label for="pr9">🏗 नाली</label></div>
+        <div class="check-pill"><input type="checkbox" id="pr10" value="पूल"><label for="pr10">🌉 पूल</label></div>
+        <div class="check-pill"><input type="checkbox" id="pr11" value="वन्यजीव"><label for="pr11">🐾 Wildlife</label></div>
+        <div class="check-pill"><input type="checkbox" id="pr12" value="वाहतूक"><label for="pr12">🚌 वाहतूक</label></div>
+        <div class="check-pill"><input type="checkbox" id="pr13" value="इतर"><label for="pr13">इतर</label></div>
+      </div>
+    </div>
+    <div class="form-group full">
+      <label>सर्वात तातडीची समस्या</label>
+      <input type="text" id="urgentProblem" placeholder="एकच मुख्य समस्या...">
+    </div>
+    <div class="form-group full">
+      <label>MLA कडून अपेक्षित काम</label>
+      <textarea id="expectedWork" placeholder="MLA कडून काय अपेक्षा आहे..."></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SECTION 6 — MLA OPINION ══ -->
+<div class="section-card" data-sec="6" id="sec6">
+  <div class="section-title">
+    <div class="section-icon i-saffron">⭐</div>
+    <h2>विभाग ६ — MLA बद्दल मत<span>Section 6 — MLA Opinion</span></h2>
+    <div class="sec-tag">MLA Opinion</div>
+  </div>
+  <div class="form-grid">
+    <div class="form-group full">
+      <label>एकूण MLA Rating <span class="req">*</span></label>
+      <div class="star-rating">
+        <input type="radio" name="mlaRating" id="r5" value="5"><label for="r5">★</label>
+        <input type="radio" name="mlaRating" id="r4" value="4"><label for="r4">★</label>
+        <input type="radio" name="mlaRating" id="r3" value="3"><label for="r3">★</label>
+        <input type="radio" name="mlaRating" id="r2" value="2"><label for="r2">★</label>
+        <input type="radio" name="mlaRating" id="r1" value="1"><label for="r1">★</label>
+      </div>
+    </div>
+    <div class="form-group full">
+      <label>क्षेत्रनिहाय Rating (1-5)</label>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px;">
+        <div><div style="font-size:0.74rem;color:rgba(255,255,255,0.5);margin-bottom:4px;">रस्ते / पाणी / विकास</div><div class="scale-track" id="scDev"></div><div class="scale-labels"><span>Poor</span><span>Average</span><span>Excellent</span></div></div>
+        <div><div style="font-size:0.74rem;color:rgba(255,255,255,0.5);margin-bottom:4px;">शेतकरी प्रश्न</div><div class="scale-track" id="scFarm"></div><div class="scale-labels"><span>Poor</span><span>Average</span><span>Excellent</span></div></div>
+        <div><div style="font-size:0.74rem;color:rgba(255,255,255,0.5);margin-bottom:4px;">आरोग्य व शिक्षण</div><div class="scale-track" id="scHealth"></div><div class="scale-labels"><span>Poor</span><span>Average</span><span>Excellent</span></div></div>
+        <div><div style="font-size:0.74rem;color:rgba(255,255,255,0.5);margin-bottom:4px;">🐾 Wildlife समस्या</div><div class="scale-track" id="scWildlife"></div><div class="scale-labels"><span>Poor</span><span>Average</span><span>Excellent</span></div></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>MLA ला पाठिंबा</label>
+      <div class="radio-group">
+        <div class="radio-pill"><input type="radio" name="support" id="spF" value="पूर्ण पाठिंबा"><label for="spF">💯 पूर्ण</label></div>
+        <div class="radio-pill"><input type="radio" name="support" id="spP" value="अंशतः"><label for="spP">🤝 अंशतः</label></div>
+        <div class="radio-pill"><input type="radio" name="support" id="spN" value="पाठिंबा नाही"><label for="spN">❌ नाही</label></div>
+        <div class="radio-pill"><input type="radio" name="support" id="spU" value="अनिश्चित"><label for="spU">🤔 अनिश्चित</label></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>पुन्हा मत देणार?</label>
+      <div class="radio-group">
+        <div class="radio-pill"><input type="radio" name="revote" id="rvY" value="हो"><label for="rvY">✅ हो</label></div>
+        <div class="radio-pill"><input type="radio" name="revote" id="rvM" value="कदाचित"><label for="rvM">🤔 कदाचित</label></div>
+        <div class="radio-pill"><input type="radio" name="revote" id="rvN" value="नाही"><label for="rvN">❌ नाही</label></div>
+      </div>
+    </div>
+    <div class="form-group full">
+      <label>MLA ला सूचना</label>
+      <textarea id="mlaSuggestion" placeholder="तुमच्या अपेक्षा व सूचना..."></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SECTION 7 — POLITICAL ══ -->
+<div class="section-card" data-sec="7" id="sec7">
+  <div class="section-title">
+    <div class="section-icon i-blue">🗳️</div>
+    <h2>विभाग ७ — राजकीय मत<span>Section 7 — Political Opinion</span></h2>
+    <div class="sec-tag">Political</div>
+  </div>
+  <div class="form-grid">
+    <div class="form-group">
+      <label>मागील निवडणुकीत मत दिले?</label>
+      <div class="radio-group">
+        <div class="radio-pill"><input type="radio" name="voted" id="vY" value="हो"><label for="vY">✅ हो</label></div>
+        <div class="radio-pill"><input type="radio" name="voted" id="vN" value="नाही"><label for="vN">❌ नाही</label></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>पक्ष पसंती</label>
+      <select id="partyPref">
+        <option value="">-- Select --</option>
+        <option>Congress काँग्रेस</option><option>BJP भाजप</option>
+        <option>NCP (Ajit Pawar)</option><option>NCP (Sharad Pawar)</option>
+        <option>Shiv Sena (Shinde)</option><option>Shiv Sena (UBT)</option>
+        <option>Swabhimani Shetkari</option><option>Independent</option><option>अनिश्चित</option>
+      </select>
+    </div>
+    <div class="form-group full">
+      <label>महाराष्ट्र सरकारबद्दल मत</label>
+      <div class="radio-group">
+        <div class="radio-pill"><input type="radio" name="stateGovt" id="sgG" value="चांगले"><label for="sgG">👍 चांगले</label></div>
+        <div class="radio-pill"><input type="radio" name="stateGovt" id="sgA" value="सामान्य"><label for="sgA">😐 सामान्य</label></div>
+        <div class="radio-pill"><input type="radio" name="stateGovt" id="sgB" value="वाईट"><label for="sgB">👎 वाईट</label></div>
+        <div class="radio-pill"><input type="radio" name="stateGovt" id="sgU" value="माहीत नाही"><label for="sgU">🤷 माहीत नाही</label></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SECTION 8 — YOUTH ══ -->
+<div class="section-card" data-sec="8" id="sec8">
+  <div class="section-title">
+    <div class="section-icon i-orange">👨‍💼</div>
+    <h2>विभाग ८ — युवा व रोजगार<span>Section 8 — Youth & Employment</span></h2>
+    <div class="sec-tag">Youth</div>
+  </div>
+  <div class="form-grid">
+    <div class="form-group">
+      <label>बेरोजगार तरुण (18-35)</label>
+      <div class="counter-row">
+        <button type="button" class="counter-btn" onclick="changeCount('unempY',-1)">−</button>
+        <input type="number" class="counter-val" id="unempY" value="0" min="0">
+        <button type="button" class="counter-btn" onclick="changeCount('unempY',1)">+</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Skill Training हवे?</label>
+      <div class="radio-group">
+        <div class="radio-pill"><input type="radio" name="skill" id="skY" value="हो"><label for="skY">हो</label></div>
+        <div class="radio-pill"><input type="radio" name="skill" id="skN" value="नाही"><label for="skN">नाही</label></div>
+      </div>
+    </div>
+    <div class="form-group full">
+      <label>युवकांची मुख्य समस्या</label>
+      <textarea id="youthProblem" placeholder="तरुणांसाठी काय आवश्यक आहे..."></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SECTION 9 — WOMEN ══ -->
+<div class="section-card" data-sec="9" id="sec9">
+  <div class="section-title">
+    <div class="section-icon i-purple">👩</div>
+    <h2>विभाग ९ — महिला सशक्तीकरण<span>Section 9 — Women Empowerment</span></h2>
+    <div class="sec-tag">Women</div>
+  </div>
+  <div class="form-grid">
+    <div class="form-group">
+      <label>SHG / बचत गट सदस्य?</label>
+      <div class="radio-group">
+        <div class="radio-pill"><input type="radio" name="shg" id="shgY" value="हो"><label for="shgY">हो</label></div>
+        <div class="radio-pill"><input type="radio" name="shg" id="shgN" value="नाही"><label for="shgN">नाही</label></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Ladki Bahin मिळते?</label>
+      <div class="radio-group">
+        <div class="radio-pill"><input type="radio" name="ladki" id="lkY" value="हो"><label for="lkY">✅ हो</label></div>
+        <div class="radio-pill"><input type="radio" name="ladki" id="lkN" value="नाही"><label for="lkN">❌ नाही</label></div>
+        <div class="radio-pill"><input type="radio" name="ladki" id="lkNA" value="NA"><label for="lkNA">N/A</label></div>
+      </div>
+    </div>
+    <div class="form-group full">
+      <label>महिलांच्या समस्या</label>
+      <div class="check-group">
+        <div class="check-pill"><input type="checkbox" id="wp1" value="आरोग्य"><label for="wp1">🏥 आरोग्य</label></div>
+        <div class="check-pill"><input type="checkbox" id="wp2" value="शिक्षण"><label for="wp2">📚 शिक्षण</label></div>
+        <div class="check-pill"><input type="checkbox" id="wp3" value="रोजगार"><label for="wp3">💼 रोजगार</label></div>
+        <div class="check-pill"><input type="checkbox" id="wp4" value="सुरक्षितता"><label for="wp4">⚖ सुरक्षितता</label></div>
+        <div class="check-pill"><input type="checkbox" id="wp5" value="वाहतूक"><label for="wp5">🚌 वाहतूक</label></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SECTION 10 — ASSETS ══ -->
+<div class="section-card" data-sec="10" id="sec10">
+  <div class="section-title">
+    <div class="section-icon i-teal">📊</div>
+    <h2>विभाग १० — मालमत्ता व सुविधा<span>Section 10 — Assets & Facilities</span></h2>
+    <div class="sec-tag">Assets</div>
+  </div>
+  <div class="form-grid">
+    <div class="form-group full">
+      <label>घरी उपलब्ध सुविधा</label>
+      <div class="check-group">
+        <div class="check-pill"><input type="checkbox" id="f1" value="नळपाणी"><label for="f1">🚰 नळपाणी</label></div>
+        <div class="check-pill"><input type="checkbox" id="f2" value="वीज"><label for="f2">🔌 वीज</label></div>
+        <div class="check-pill"><input type="checkbox" id="f3" value="शौचालय"><label for="f3">🚽 Toilet</label></div>
+        <div class="check-pill"><input type="checkbox" id="f4" value="LPG"><label for="f4">🔥 LPG Gas</label></div>
+        <div class="check-pill"><input type="checkbox" id="f5" value="TV"><label for="f5">📺 TV</label></div>
+        <div class="check-pill"><input type="checkbox" id="f6" value="Smartphone"><label for="f6">📱 Smartphone</label></div>
+        <div class="check-pill"><input type="checkbox" id="f7" value="दुचाकी"><label for="f7">🏍 दुचाकी</label></div>
+        <div class="check-pill"><input type="checkbox" id="f8" value="चारचाकी"><label for="f8">🚗 चारचाकी</label></div>
+        <div class="check-pill"><input type="checkbox" id="f9" value="Tractor"><label for="f9">🌾 ट्रॅक्टर</label></div>
+        <div class="check-pill"><input type="checkbox" id="f10" value="Solar"><label for="f10">☀️ Solar</label></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>आरोग्य सेवा</label>
+      <div class="radio-group">
+        <div class="radio-pill"><input type="radio" name="hc" id="hcG" value="Govt"><label for="hcG">Govt</label></div>
+        <div class="radio-pill"><input type="radio" name="hc" id="hcP" value="Private"><label for="hcP">Private</label></div>
+        <div class="radio-pill"><input type="radio" name="hc" id="hcB" value="Both"><label for="hcB">दोन्ही</label></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Ayushman Card आहे?</label>
+      <div class="radio-group">
+        <div class="radio-pill"><input type="radio" name="ayush" id="ayY" value="हो"><label for="ayY">हो</label></div>
+        <div class="radio-pill"><input type="radio" name="ayush" id="ayN" value="नाही"><label for="ayN">नाही</label></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SECTION 11 — SURVEYOR REMARKS ══ -->
+<div class="section-card" data-sec="11" id="sec11">
+  <div class="section-title">
+    <div class="section-icon i-red">📝</div>
+    <h2>विभाग ११ — सर्वेक्षकाचे निरीक्षण<span>Section 11 — Surveyor Remarks</span></h2>
+    <div class="sec-tag">Remarks</div>
+  </div>
+  <div class="form-grid">
+    <div class="form-group">
+      <label>मतदाराचा दृष्टिकोन</label>
+      <div class="radio-group">
+        <div class="radio-pill"><input type="radio" name="att" id="atP" value="Positive"><label for="atP">👍 Positive</label></div>
+        <div class="radio-pill"><input type="radio" name="att" id="atN" value="Negative"><label for="atN">👎 Negative</label></div>
+        <div class="radio-pill"><input type="radio" name="att" id="atNe" value="Neutral"><label for="atNe">😐 Neutral</label></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>मतदार पक्का आहे?</label>
+      <div class="radio-group">
+        <div class="radio-pill"><input type="radio" name="conf" id="cfY" value="Confirmed"><label for="cfY">💚 Confirmed</label></div>
+        <div class="radio-pill"><input type="radio" name="conf" id="cfD" value="Doubtful"><label for="cfD">🟡 Doubtful</label></div>
+        <div class="radio-pill"><input type="radio" name="conf" id="cfX" value="Opponent"><label for="cfX">🔴 Opponent</label></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>सर्वेक्षण स्थिती</label>
+      <div class="radio-group">
+        <div class="radio-pill"><input type="radio" name="surveyStatus" id="stF" value="पूर्ण"><label for="stF">✅ पूर्ण</label></div>
+        <div class="radio-pill"><input type="radio" name="surveyStatus" id="stP" value="अंशतः"><label for="stP">⚠ अंशतः</label></div>
+        <div class="radio-pill"><input type="radio" name="surveyStatus" id="stR" value="नकार"><label for="stR">❌ नकार</label></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Follow-up आवश्यक?</label>
+      <div class="radio-group">
+        <div class="radio-pill"><input type="radio" name="fu" id="fuY" value="हो"><label for="fuY">हो</label></div>
+        <div class="radio-pill"><input type="radio" name="fu" id="fuN" value="नाही"><label for="fuN">नाही</label></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Follow-up तारीख</label>
+      <input type="date" id="followupDate">
+    </div>
+    <div class="form-group full">
+      <label>सर्वेक्षकाचे विशेष निरीक्षण</label>
+      <textarea id="fieldRemarks" placeholder="घराचे वातावरण, मतदाराचा मूड, विशेष माहिती..."></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SUBMIT ══ -->
+<div class="submit-section">
+  <div class="sheet-status">
+    📊 Google Sheets: <strong>shiralasurvey2026@gmail.com</strong> &nbsp;|&nbsp; Submit केल्यावर data automatically save होईल ✅
+  </div>
+  <div class="submit-note">
+    सर्व माहिती अचूक असल्याची खात्री करा | Verify all before submitting<br>
+    <strong style="color:var(--gold);">आ. सत्यजित देशमुख — शिराळा विधानसभा Survey System</strong>
+  </div>
+  <div class="val-msg" id="valMsg"></div>
+  <button type="button" class="btn-submit" onclick="submitForm()">✅ Submit — Google Sheets ला पाठवा</button>
+  <button type="button" class="btn-clear" onclick="clearForm()">🗑 Clear</button>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// !! IMPORTANT: Apps Script Deploy URL येथे टाका !!
+// Setup नंतर हे URL बदला
+// ══════════════════════════════════════════════════════
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby8AUT-wf_f08vSQov8ZSe9PksQKecMe0idXDYGDkWUUwEhm1Mz-RN7MQC4K8YL0LNB7w/exec";
+
+const TOTAL = 11;
+const PASS  = "shirala2026";
+let memberCount = 0, timerSecs = 0, timerInterval = null, autosaveTimer = null;
+let surveyorData = {};
+
+// ── LOGIN ──────────────────────────────────────────────
+function doLogin() {
+  const name    = document.getElementById('loginName').value.trim();
+  const booth   = document.getElementById('loginBooth').value.trim();
+  const village = document.getElementById('loginVillage').value.trim();
+  const pass    = document.getElementById('loginPass').value.trim();
+  if (!name || !booth || !village) { showLoginErr('नाव, Booth व गाव भरा'); return; }
+  if (pass !== PASS) { showLoginErr('❌ चुकीचा Password! (shirala2026)'); return; }
+  surveyorData = { name, booth, village };
+  document.getElementById('loginModal').classList.remove('show');
+  document.getElementById('surveyorName').value  = name;
+  document.getElementById('boothNo').value       = booth;
+  document.getElementById('surveyorDisplay').textContent = name;
+  document.getElementById('boothDisplay').textContent    = booth;
+  document.getElementById('villageDisplay').textContent  = village;
+  timerInterval = setInterval(() => {
+    timerSecs++;
+    const m = String(Math.floor(timerSecs/60)).padStart(2,'0');
+    const s = String(timerSecs%60).padStart(2,'0');
+    document.getElementById('timerBadge').textContent = m+':'+s;
+  }, 1000);
+  loadDraft();
+}
+function showLoginErr(msg) {
+  const e = document.getElementById('loginError');
+  e.textContent = msg; e.style.display = 'block';
+  setTimeout(() => e.style.display='none', 3000);
+}
+
+// ── INIT ───────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  const now = new Date();
+  document.getElementById('surveyDate').value = now.toISOString().split('T')[0];
+  document.getElementById('surveyNo').value   = genSurveyNo();
+  document.getElementById('surveyTime').value = now.toLocaleTimeString('mr-IN');
+  buildProgress(); buildScales(); updateProgress();
+  addFamilyMember(); addFamilyMember();
+  updateOnlineStatus();
+  window.addEventListener('online',  () => { updateOnlineStatus(); showToast('📶 Online!'); });
+  window.addEventListener('offline', () => { updateOnlineStatus(); showToast('📵 Offline — draft saved','warn'); });
+  document.querySelectorAll('input:not([type=file]),select,textarea').forEach(el => {
+    el.addEventListener('change', () => { scheduleAutosave(); updateCompletion(); });
+    el.addEventListener('input',  () => { scheduleAutosave(); updateCompletion(); });
+  });
+});
+function genSurveyNo() {
+  return 'SD-SHR-' + new Date().getFullYear() + '-' + String(Math.floor(Math.random()*90000)+10000);
+}
+function updateOnlineStatus() {
+  const online = navigator.onLine;
+  document.getElementById('netBadge').textContent = online ? '🟢 Online' : '🔴 Offline';
+  document.getElementById('netBadge').style.background = online ? 'rgba(19,136,8,0.25)' : 'rgba(200,0,0,0.2)';
+}
+
+// ── AUTOSAVE ───────────────────────────────────────────
+function scheduleAutosave() {
+  clearTimeout(autosaveTimer);
+  autosaveTimer = setTimeout(() => {
+    saveDraft();
+    const b = document.getElementById('autosaveBar');
+    b.classList.add('show');
+    setTimeout(() => b.classList.remove('show'), 2500);
+  }, 2000);
+}
+function saveDraft() {
+  const data = collectFormData();
+  try { localStorage.setItem('shirala_draft_v3', JSON.stringify(data)); } catch(e){}
+}
+function loadDraft() {
+  try {
+    const saved = localStorage.getItem('shirala_draft_v3');
+    if (!saved) return;
+    const data = JSON.parse(saved);
+    Object.entries(data).forEach(([id, val]) => {
+      const el = document.getElementById(id);
+      if (el && !el.readOnly && el.type !== 'file') {
+        if (el.type === 'checkbox' || el.type === 'radio') { if(val) el.checked = true; }
+        else el.value = val;
+      }
+    });
+    showToast('📋 Draft restore झाला!', 'warn');
+  } catch(e){}
+}
+
+// ── GPS ────────────────────────────────────────────────
+function captureGPS() {
+  if (!navigator.geolocation) { showToast('GPS उपलब्ध नाही','error'); return; }
+  navigator.geolocation.getCurrentPosition(pos => {
+    const coords = pos.coords.latitude.toFixed(6) + ', ' + pos.coords.longitude.toFixed(6);
+    document.getElementById('gpsCoords').value = coords;
+    document.getElementById('gpsStatus').style.display = 'inline';
+    showToast('📍 GPS Captured!');
+  }, () => showToast('GPS failed — permission द्या','error'));
+}
+
+// ── WILDLIFE ───────────────────────────────────────────
+function toggleWildlife(show) {
+  document.getElementById('wlDetails').style.display = show ? 'block' : 'none';
+}
+function setUrgency(btn, grp, level) {
+  btn.closest('.urgency-track').querySelectorAll('.urgency-btn').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+
+// ── FAMILY TABLE ───────────────────────────────────────
+function addFamilyMember() {
+  memberCount++;
+  const idx = memberCount;
+  const tr = document.createElement('tr');
+  tr.id = 'famRow_' + idx;
+  tr.innerHTML = `
+    <td class="member-no">${idx}</td>
+    <td><input type="text" placeholder="पूर्ण नाव" style="min-width:130px;"></td>
+    <td><select style="min-width:100px;"><option value="">--</option><option>स्वतः</option><option>पती</option><option>पत्नी</option><option>वडील</option><option>आई</option><option>मुलगा</option><option>मुलगी</option><option>आजोबा</option><option>आजी</option><option>भाऊ</option><option>बहीण</option><option>इतर</option></select></td>
+    <td><select style="min-width:80px;"><option value="">--</option><option>पुरुष</option><option>महिला</option><option>इतर</option></select></td>
+    <td><input type="date" id="dob_${idx}" onchange="calcAge(${idx})" style="min-width:130px;"></td>
+    <td><input type="number" id="age_${idx}" placeholder="वय" min="0" max="110" style="min-width:50px;"></td>
+    <td><select onchange="updateVoterCount()" style="min-width:65px;"><option value="">--</option><option value="yes">✅ हो</option><option value="no">❌ नाही</option></select></td>
+    <td><input type="tel" placeholder="Mobile" style="min-width:110px;"></td>
+    <td><button type="button" class="remove-btn" onclick="removeMember(${idx})">🗑</button></td>
+  `;
+  document.getElementById('familyBody').appendChild(tr);
+  updateFamilyCount();
+}
+function removeMember(idx) {
+  document.getElementById('famRow_'+idx)?.remove();
+  updateFamilyCount(); updateVoterCount();
+  document.querySelectorAll('#familyBody tr').forEach((r,i) => {
+    const n = r.querySelector('.member-no'); if(n) n.textContent = i+1;
+  });
+}
+function calcAge(idx) {
+  const dob = document.getElementById('dob_'+idx);
+  const age = document.getElementById('age_'+idx);
+  if (!dob?.value) return;
+  const today = new Date(), birth = new Date(dob.value);
+  let a = today.getFullYear() - birth.getFullYear();
+  const m = today.getMonth() - birth.getMonth();
+  if (m < 0 || (m===0 && today.getDate()<birth.getDate())) a--;
+  if (age) age.value = a >= 0 ? a : '';
+}
+function calcMainAge() {
+  const dob = document.getElementById('voterDOB');
+  const age = document.getElementById('voterAge');
+  if (!dob?.value) return;
+  const today = new Date(), birth = new Date(dob.value);
+  let a = today.getFullYear() - birth.getFullYear();
+  const m = today.getMonth() - birth.getMonth();
+  if (m < 0 || (m===0 && today.getDate()<birth.getDate())) a--;
+  if (age) age.value = a >= 0 ? a : '';
+}
+function updateFamilyCount() {
+  const count = document.querySelectorAll('#familyBody tr').length;
+  document.getElementById('famM').value = count + ' सदस्य';
+}
+function updateVoterCount() {
+  let count = 0;
+  document.querySelectorAll('#familyBody tr').forEach(row => {
+    const cells = row.querySelectorAll('td');
+    if (cells[6]) { const s = cells[6].querySelector('select'); if (s?.value==='yes') count++; }
+  });
+  document.getElementById('voterC').value = count + ' मतदार';
+}
+
+// ── PROGRESS ───────────────────────────────────────────
+function buildProgress() {
+  const wrap = document.getElementById('progressDots');
+  document.getElementById('progTotal').textContent = TOTAL;
+  for (let i = 1; i <= TOTAL; i++) {
+    const d = document.createElement('div');
+    d.className = 'step-dot'; d.id = 'dot'+i; d.title = 'Section '+i;
+    d.onclick = () => document.getElementById('sec'+i)?.scrollIntoView({behavior:'smooth'});
+    wrap.appendChild(d);
+  }
+}
+function buildScales() {
+  ['scDev','scFarm','scHealth','scWildlife'].forEach(id => {
+    const w = document.getElementById(id); if (!w) return;
+    for (let i = 1; i <= 5; i++) {
+      const b = document.createElement('button');
+      b.type='button'; b.className='scale-btn'; b.textContent=i; b.dataset.group=id;
+      b.addEventListener('click', () => {
+        document.querySelectorAll(`.scale-btn[data-group="${id}"]`).forEach(x => x.classList.remove('selected'));
+        b.classList.add('selected');
+      });
+      w.appendChild(b);
+    }
+  });
+}
+function updateProgress() {
+  let active = 1;
+  document.querySelectorAll('.section-card').forEach(c => {
+    if (c.getBoundingClientRect().top < window.innerHeight*0.55) active = parseInt(c.dataset.sec);
+  });
+  document.getElementById('progCur').textContent = active;
+  for (let i=1; i<=TOTAL; i++) {
+    const d = document.getElementById('dot'+i);
+    if (d) d.className = 'step-dot' + (i<active?' done':i===active?' active':'');
+  }
+}
+window.addEventListener('scroll', updateProgress);
+
+function updateCompletion() {
+  const inputs = document.querySelectorAll('.section-card input:not([type=file]):not([type=radio]):not([type=checkbox]),select,.section-card textarea');
+  let filled=0, total=0;
+  inputs.forEach(el => {
+    if (el.readOnly || el.classList.contains('counter-val')) return;
+    total++;
+    if (el.value?.trim()) filled++;
+  });
+  const pct = total>0 ? Math.round((filled/total)*100) : 0;
+  document.getElementById('overallBar').style.width = pct+'%';
+  document.getElementById('barPct').textContent = pct+'%';
+  document.getElementById('pctBadge').textContent = pct+'% Done';
+}
+function changeCount(id, d) {
+  const el = document.getElementById(id); if (!el) return;
+  const v = parseInt(el.value)+d;
+  if (v >= 0 && v <= 99) el.value = v;
+}
+function validateField(el, type) {
+  let valid = false;
+  if (type==='name') valid = el.value.trim().length >= 2;
+  else if (type==='mobile') valid = /^[0-9]{10}$/.test(el.value.replace(/[\s+]/g,'').replace('+91',''));
+  el.classList.toggle('valid', valid);
+  el.classList.toggle('invalid', !valid && el.value.length>0);
+  return valid;
+}
+
+// ── COLLECT DATA ───────────────────────────────────────
+function collectFormData() {
+  const getR = name => document.querySelector(`input[name="${name}"]:checked`)?.value || '';
+  const getChecked = sel => [...document.querySelectorAll(sel+':checked')].map(e=>e.value).join(', ');
+  const getScale = id => document.querySelector(`#${id} .scale-btn.selected`)?.textContent || '';
+
+  // Wildlife animals with urgency
+  const urgencyMap = {};
+  ['ele','leo','wb','mk','sn'].forEach(grp => {
+    const sel = document.querySelector(`.urgency-btn.sel[onclick*="'${grp}'"]`);
+    if (sel) urgencyMap[grp] = sel.textContent;
+  });
+
+  // Family members
+  let familyStr = '';
+  document.querySelectorAll('#familyBody tr').forEach((row, i) => {
+    const cells = row.querySelectorAll('td');
+    const name = cells[1]?.querySelector('input')?.value || '';
+    const rel  = cells[2]?.querySelector('select')?.value || '';
+    const age  = cells[5]?.querySelector('input')?.value || '';
+    if (name) familyStr += `${i+1}. ${name} (${rel}, ${age}yr) | `;
+  });
+
+  return {
+    // Meta
+    surveyNo      : document.getElementById('surveyNo')?.value,
+    surveyDate    : document.getElementById('surveyDate')?.value,
+    surveyorName  : document.getElementById('surveyorName')?.value,
+    boothNo       : document.getElementById('boothNo')?.value,
+    wardNo        : document.getElementById('wardNo')?.value,
+    surveyTime    : document.getElementById('surveyTime')?.value,
+    surveyDuration: timerSecs,
+    gpsCoords     : document.getElementById('gpsCoords')?.value,
+    // Section 1
+    voterName     : document.getElementById('voterName')?.value,
+    voterID       : document.getElementById('voterID')?.value,
+    mobile        : document.getElementById('mobileNo')?.value,
+    altMobile     : document.getElementById('altMobile')?.value,
+    whatsapp      : getR('wa'),
+    dob           : document.getElementById('voterDOB')?.value,
+    age           : document.getElementById('voterAge')?.value,
+    gender        : getR('gender'),
+    caste         : document.getElementById('caste')?.value,
+    religion      : document.getElementById('religion')?.value,
+    education     : getR('edu'),
+    occupation    : document.getElementById('occupation')?.value,
+    income        : document.getElementById('income')?.value,
+    maritalStatus : getR('ms'),
+    // Section 2
+    address       : document.getElementById('address')?.value,
+    village       : document.getElementById('village')?.value,
+    taluka        : document.getElementById('taluka')?.value,
+    pinCode       : document.getElementById('pinCode')?.value,
+    totalMembers  : document.getElementById('famM')?.value,
+    totalVoters   : document.getElementById('voterC')?.value,
+    youngVoters   : document.getElementById('youngV')?.value,
+    houseType     : getR('htype'),
+    govtSchemes   : getChecked('input[id^="sc"]'),
+    familyMembers : familyStr,
+    // Section 3
+    hasLand       : getR('hasLand'),
+    landArea      : document.getElementById('landArea')?.value,
+    irrigation    : getR('irr'),
+    mainCrop      : getChecked('input[id^="cr"]'),
+    loanWaiver    : getR('lw'),
+    sugarFactory  : document.getElementById('sugarFactory')?.value,
+    agriProblem   : document.getElementById('agriProblem')?.value,
+    // Section 4 Wildlife
+    wildlifeTrouble : getR('wildlife'),
+    wildlifeFreq    : getR('wlFreq'),
+    wildlifeAnimals : [
+      getChecked('input[id^="wle"]') ? `हत्ती(${getChecked('input[id^="wle"]')})${urgencyMap['ele']||''}` : '',
+      getChecked('input[id^="wll"]') ? `बिबट्या(${getChecked('input[id^="wll"]')})` : '',
+      getChecked('input[id^="wwb"]') ? `रानडुक्कर(${getChecked('input[id^="wwb"]')})` : '',
+      getChecked('input[id^="wmk"]') ? `माकड(${getChecked('input[id^="wmk"]')})` : '',
+      getChecked('input[id^="wsn"]') ? `साप(${getChecked('input[id^="wsn"]')})` : '',
+    ].filter(Boolean).join(' | '),
+    wildlifeLoss    : document.getElementById('wildlifeLoss')?.value,
+    wildlifeComp    : getR('wlComp'),
+    forestComplaint : getR('wlComp2'),
+    wildlifeExpect  : getChecked('input[id^="wlExp"]'),
+    wildlifeDesc    : document.getElementById('wildlifeDesc')?.value,
+    // Section 5
+    localProblems   : getChecked('input[id^="pr"]'),
+    urgentProblem   : document.getElementById('urgentProblem')?.value,
+    expectedWork    : document.getElementById('expectedWork')?.value,
+    // Section 6
+    mlaRating       : getR('mlaRating'),
+    ratingDev       : getScale('scDev'),
+    ratingFarm      : getScale('scFarm'),
+    ratingHealth    : getScale('scHealth'),
+    ratingWildlife  : getScale('scWildlife'),
+    mlaSupport      : getR('support'),
+    revote          : getR('revote'),
+    mlaSuggestion   : document.getElementById('mlaSuggestion')?.value,
+    // Section 7
+    votedLast       : getR('voted'),
+    partyPref       : document.getElementById('partyPref')?.value,
+    stateGovtOpn    : getR('stateGovt'),
+    // Section 8
+    unemployedYouth : document.getElementById('unempY')?.value,
+    skillNeeded     : getR('skill'),
+    youthProblem    : document.getElementById('youthProblem')?.value,
+    // Section 9
+    shgMember       : getR('shg'),
+    ladkiBahin      : getR('ladki'),
+    womenProblems   : getChecked('input[id^="wp"]'),
+    // Section 10
+    facilities      : getChecked('input[id^="f"]'),
+    healthcare      : getR('hc'),
+    ayushmanCard    : getR('ayush'),
+    // Section 11
+    voterAttitude   : getR('att'),
+    confirmedVoter  : getR('conf'),
+    surveyStatus    : getR('surveyStatus'),
+    followupNeeded  : getR('fu'),
+    followupDate    : document.getElementById('followupDate')?.value,
+    fieldRemarks    : document.getElementById('fieldRemarks')?.value,
+  };
+}
+
+// ── SUBMIT → GOOGLE SHEETS ─────────────────────────────
+async function submitForm() {
+  // Validation
+  const name   = document.getElementById('voterName')?.value.trim();
+  const mobile = document.getElementById('mobileNo')?.value.trim().replace(/[\s+]/g,'').replace('+91','');
+  const vid    = document.getElementById('voterID')?.value.trim();
+  const valMsg = document.getElementById('valMsg');
+  const errors = [];
+  if (!name || name.length<2) errors.push('मतदाराचे नाव आवश्यक आहे');
+  if (!mobile || !/^[0-9]{10}$/.test(mobile)) errors.push('10 अंकी Mobile No. आवश्यक');
+  if (!vid || vid.length<5) errors.push('Voter ID आवश्यक आहे');
+  if (errors.length) {
+    valMsg.innerHTML = '❌ ' + errors.join('<br>❌ ');
+    valMsg.style.display = 'block';
+    valMsg.scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
+  valMsg.style.display = 'none';
+
+  // Show loading overlay
+  const overlay = document.getElementById('submitOverlay');
+  overlay.classList.add('show');
+  document.getElementById('spinnerWrap').style.display = 'flex';
+  document.getElementById('successWrap').classList.remove('show');
+
+  const data = collectFormData();
+
+  // Apps Script URL check
+  if (APPS_SCRIPT_URL === "https://script.google.com/macros/s/AKfycby8AUT-wf_f08vSQov8ZSe9PksQKecMe0idXDYGDkWUUwEhm1Mz-RN7MQC4K8YL0LNB7w/exec") {
+    // Demo mode — simulate success
+    await new Promise(r => setTimeout(r, 1500));
+    showSuccess(data.surveyNo, '⚠️ Demo Mode — Apps Script URL set करा (Setup Guide पहा)');
+    saveDraft();
+    return;
+  }
+
+  try {
+    const res = await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(data),
+      mode: 'no-cors'
+    });
+    showSuccess(data.surveyNo, `✅ Google Sheets मध्ये save झाले! Survey: ${data.surveyNo}`);
+    try { localStorage.removeItem('shirala_draft_v3'); } catch(e){}
+  } catch (err) {
+    if (!navigator.onLine) {
+      // Offline — save locally
+      saveDraft();
+      showSuccess(data.surveyNo, '📵 Offline: Draft saved. Internet आल्यावर re-submit करा.');
+    } else {
+      document.getElementById('submitOverlay').classList.remove('show');
+      showToast('❌ Submit failed — Apps Script URL तपासा','error');
+    }
+  }
+}
+
+function showSuccess(surveyNo, msg) {
+  document.getElementById('spinnerWrap').style.display = 'none';
+  document.getElementById('successMsg').textContent = msg;
+  document.getElementById('successWrap').classList.add('show');
+}
+
+function nextSurvey() {
+  document.getElementById('submitOverlay').classList.remove('show');
+  clearForm();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function clearForm() {
+  if (!confirm('सर्व माहिती साफ करायची?')) return;
+  document.querySelectorAll('input:not(#surveyDate):not(#surveyNo):not(#surveyorName):not(#boothNo)').forEach(el => {
+    if (el.type==='checkbox'||el.type==='radio') el.checked=false;
+    else if (!el.readOnly && !el.classList.contains('counter-val')) el.value='';
+  });
+  document.querySelectorAll('select').forEach(el => el.selectedIndex=0);
+  document.querySelectorAll('textarea').forEach(el => el.value='');
+  document.getElementById('youngV').value=0;
+  document.getElementById('unempY').value=0;
+  document.querySelectorAll('.scale-btn').forEach(b=>b.classList.remove('selected'));
+  document.getElementById('wlDetails').style.display='none';
+  document.getElementById('familyBody').innerHTML='';
+  memberCount=0; addFamilyMember(); addFamilyMember();
+  document.getElementById('surveyNo').value = genSurveyNo();
+  document.getElementById('surveyTime').value = new Date().toLocaleTimeString('mr-IN');
+  timerSecs=0;
+  updateCompletion();
+  try { localStorage.removeItem('shirala_draft_v3'); } catch(e){}
+}
+
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (type?' '+type:'');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 4000);
+}
+</script>
+</body>
+</html>
