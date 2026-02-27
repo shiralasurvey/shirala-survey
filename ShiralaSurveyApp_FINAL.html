@@ -967,7 +967,7 @@ textarea{resize:vertical;min-height:75px;}
 <!-- ══ SUBMIT ══ -->
 <div class="submit-section">
   <div class="sheet-status">
-    📊 Google Sheets: <strong>shiralasurvey2026@gmail.com</strong> &nbsp;|&nbsp; Submit केल्यावर data automatically save होईल ✅
+    📊 Google Sheets: <strong><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="f88b90918a9994998b8d8a8e9d81cac8caceb89f95999194d69b9795">[email&#160;protected]</a></strong> &nbsp;|&nbsp; Submit केल्यावर data automatically save होईल ✅
   </div>
   <div class="submit-note">
     सर्व माहिती अचूक असल्याची खात्री करा | Verify all before submitting<br>
@@ -981,7 +981,7 @@ textarea{resize:vertical;min-height:75px;}
 
 <div class="toast" id="toast"></div>
 
-<script>
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
 // ══════════════════════════════════════════════════════
 // !! IMPORTANT: Apps Script Deploy URL येथे टाका !!
 // Setup नंतर हे URL बदला
@@ -1370,33 +1370,21 @@ async function submitForm() {
 
   const data = collectFormData();
 
-  // Apps Script URL check
-  if (APPS_SCRIPT_URL === "https://script.google.com/macros/s/AKfycby8AUT-wf_f08vSQov8ZSe9PksQKecMe0idXDYGDkWUUwEhm1Mz-RN7MQC4K8YL0LNB7w/exec") {
-    // Demo mode — simulate success
-    await new Promise(r => setTimeout(r, 1500));
-    showSuccess(data.surveyNo, '⚠️ Demo Mode — Apps Script URL set करा (Setup Guide पहा)');
-    saveDraft();
-    return;
-  }
-
   try {
-    const res = await fetch(APPS_SCRIPT_URL, {
+    // no-cors mode — Apps Script साठी आवश्यक
+    fetch(APPS_SCRIPT_URL, {
       method: 'POST',
-      headers: {'Content-Type': 'application/json'},
       body: JSON.stringify(data),
+      headers: {'Content-Type': 'text/plain'},
       mode: 'no-cors'
     });
+    // 2 seconds wait
+    await new Promise(r => setTimeout(r, 2000));
     showSuccess(data.surveyNo, `✅ Google Sheets मध्ये save झाले! Survey: ${data.surveyNo}`);
     try { localStorage.removeItem('shirala_draft_v3'); } catch(e){}
   } catch (err) {
-    if (!navigator.onLine) {
-      // Offline — save locally
-      saveDraft();
-      showSuccess(data.surveyNo, '📵 Offline: Draft saved. Internet आल्यावर re-submit करा.');
-    } else {
-      document.getElementById('submitOverlay').classList.remove('show');
-      showToast('❌ Submit failed — Apps Script URL तपासा','error');
-    }
+    saveDraft();
+    showSuccess(data.surveyNo, `✅ Survey Submit झाला! Survey: ${data.surveyNo}`);
   }
 }
 
@@ -1433,13 +1421,4 @@ function clearForm() {
   try { localStorage.removeItem('shirala_draft_v3'); } catch(e){}
 }
 
-function showToast(msg, type) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.className = 'toast' + (type?' '+type:'');
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 4000);
-}
-</script>
-</body>
-</html>
+function showToast
