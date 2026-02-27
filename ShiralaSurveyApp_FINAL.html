@@ -986,7 +986,7 @@ textarea{resize:vertical;min-height:75px;}
 // !! IMPORTANT: Apps Script Deploy URL येथे टाका !!
 // Setup नंतर हे URL बदला
 // ══════════════════════════════════════════════════════
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzfHxvKN-b0EKo5T50HOk77gppTs6zfqgMs7K-0rqryz0FNvZKt90jfNxB03pPPw0jZcw/exec";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz2vdggszJH0PUpRbkiE05-kFKQSF72vx8xIXLHfhrETt6oszu9SmZ83Md03eBj3IhqBA/exec";
 
 const TOTAL = 11;
 const PASS  = "shirala2026";
@@ -1358,22 +1358,7 @@ function collectFormData() {
 
 // ── SUBMIT → GOOGLE SHEETS ─────────────────────────────
 async function submitForm() {
-  // Validation
-  const name   = document.getElementById('voterName')?.value.trim();
-  const mobile = document.getElementById('mobileNo')?.value.trim().replace(/[\s+]/g,'').replace('+91','');
-  const vid    = document.getElementById('voterID')?.value.trim();
-  const valMsg = document.getElementById('valMsg');
-  const errors = [];
-  if (!name || name.length<2) errors.push('मतदाराचे नाव आवश्यक आहे');
-  if (!mobile || !/^[0-9]{10}$/.test(mobile)) errors.push('10 अंकी Mobile No. आवश्यक');
-  if (!vid || vid.length<5) errors.push('Voter ID आवश्यक आहे');
-  if (errors.length) {
-    valMsg.innerHTML = '❌ ' + errors.join('<br>❌ ');
-    valMsg.style.display = 'block';
-    valMsg.scrollIntoView({behavior:'smooth',block:'center'});
-    return;
-  }
-  valMsg.style.display = 'none';
+  document.getElementById('valMsg').style.display = 'none';
 
   // Show loading overlay
   const overlay = document.getElementById('submitOverlay');
@@ -1384,15 +1369,11 @@ async function submitForm() {
   const data = collectFormData();
 
   try {
-    // no-cors mode — Apps Script साठी आवश्यक
-    fetch(APPS_SCRIPT_URL, {
-      method: 'POST',
-      body: JSON.stringify(data),
-      headers: {'Content-Type': 'text/plain'},
-      mode: 'no-cors'
-    });
-    // 2 seconds wait
-    await new Promise(r => setTimeout(r, 2000));
+    // GET method — CORS issue नाही
+    const encoded = encodeURIComponent(JSON.stringify(data));
+    const img = new Image();
+    img.src = APPS_SCRIPT_URL + '?data=' + encoded;
+    await new Promise(r => setTimeout(r, 2500));
     showSuccess(data.surveyNo, `✅ Google Sheets मध्ये save झाले! Survey: ${data.surveyNo}`);
     try { localStorage.removeItem('shirala_draft_v3'); } catch(e){}
   } catch (err) {
