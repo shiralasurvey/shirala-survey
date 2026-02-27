@@ -218,7 +218,7 @@ textarea{resize:vertical;min-height:75px;}
 </div>
 
 <!-- ══ LOGIN ══ -->
-<div class="login-modal show" id="loginModal">
+<div class="login-modal" id="loginModal">
   <div class="login-box">
     <div style="font-size:44px;margin-bottom:10px;">🔐</div>
     <h2>Surveyor Login | कार्यकर्ता लॉगिन</h2>
@@ -1028,6 +1028,19 @@ window.addEventListener('DOMContentLoaded', () => {
   document.getElementById('surveyDate').value = now.toISOString().split('T')[0];
   document.getElementById('surveyNo').value   = genSurveyNo();
   document.getElementById('surveyTime').value = now.toLocaleTimeString('mr-IN');
+  // Auto login
+  surveyorData = { name: 'Surveyor', booth: '1', village: 'शिराळा' };
+  document.getElementById('surveyorName').value = 'Surveyor';
+  document.getElementById('boothNo').value = '1';
+  document.getElementById('surveyorDisplay').textContent = 'Surveyor';
+  document.getElementById('boothDisplay').textContent = '1';
+  document.getElementById('villageDisplay').textContent = 'शिराळा';
+  timerInterval = setInterval(() => {
+    timerSecs++;
+    const m = String(Math.floor(timerSecs/60)).padStart(2,'0');
+    const s = String(timerSecs%60).padStart(2,'0');
+    document.getElementById('timerBadge').textContent = m+':'+s;
+  }, 1000);
   buildProgress(); buildScales(); updateProgress();
   addFamilyMember(); addFamilyMember();
   updateOnlineStatus();
